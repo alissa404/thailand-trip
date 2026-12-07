@@ -51,6 +51,19 @@ html{scroll-behavior:smooth}
 .place a:hover{background:var(--accent);color:#241400}
 h3.sub-h{margin:22px 0 4px;font-size:18px;color:#fff}
 section{scroll-margin-top:24px}
+.todo{list-style:none;padding:0;display:grid;gap:8px;margin-top:12px}
+.todo li{display:flex;align-items:center;gap:12px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:12px 16px;transition:.2s}
+.todo li:hover{border-color:var(--accent)}
+.todo input{width:22px;height:22px;accent-color:var(--accent);cursor:pointer;flex:none}
+.todo label{flex:1;cursor:pointer}
+.todo li.done label{text-decoration:line-through;color:var(--muted)}
+.todo a{color:var(--muted);font-size:13px;text-decoration:none;white-space:nowrap}
+.todo a:hover{color:var(--accent)}
+.todo-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.todo-head button{background:rgba(255,255,255,.1);color:#fff;border:0;border-radius:10px;padding:6px 14px;cursor:pointer;font-family:inherit}
+.todo-head button:hover{background:var(--accent2)}
+.bar{height:8px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .3s}
 #side-nav{position:fixed;right:20px;top:50%;transform:translateY(-50%);z-index:10;display:flex;flex-direction:column;gap:6px;padding:14px;background:rgba(10,10,11,.8);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.12);border-radius:18px}
 #side-nav a{color:var(--muted);text-decoration:none;font-size:14px;padding:6px 14px;border-radius:10px;border-right:3px solid transparent;transition:.2s;white-space:nowrap}
 #side-nav a:hover{color:#fff;background:rgba(255,255,255,.08)}
@@ -71,6 +84,22 @@ section{scroll-margin-top:24px}
 <div><b>去趣 ChicTrip</b><span>完整行程細節請點下方連結查看</span></div>
 </div>
 <p style="margin-top:14px"><a id="itinerary-btn" class="btn" style="font-size:15px;padding:10px 26px" target="_blank" rel="noopener" href="https://chictrip-share.app.link/hz2KKceCk8b">用去趣查看我的行程細節</a></p>
+</section>
+<section id="todo">
+<div class="todo-head"><h2 style="margin:0">✅ 活動 To-Do List <small id="todo-count" style="font-size:14px;color:var(--muted)"></small></h2><button id="todo-reset" type="button">全部重置</button></div>
+<div class="bar"><i id="todo-bar"></i></div>
+<ul class="todo" id="todo-list">
+<li><input type="checkbox" id="t1" data-key="nightsafari"><label for="t1">清邁夜間動物園(含夜間遊園車之旅)</label><a href="#hours">查看</a></li>
+<li><input type="checkbox" id="t2" data-key="chiangrai"><label for="t2">清邁一日遊:藍廟、白廟、黑屋博物館、長頸族村</label><a href="#chiangrai">查看</a></li>
+<li><input type="checkbox" id="t3" data-key="nye"><label for="t3">清邁 CAD 跨年煙火晚會夜遊</label><a href="#nye">查看</a></li>
+<li><input type="checkbox" id="t4" data-key="bangkok"><label for="t4">曼谷一日遊:大皇宮、玉佛寺、臥佛寺、鄭王廟</label><a href="#bangkok">查看</a></li>
+<li><input type="checkbox" id="t5" data-key="skywalk"><label for="t5">王權瑪哈那孔空中步道</label><a href="#skywalk">查看</a></li>
+<li><input type="checkbox" id="t6" data-key="calypso"><label for="t6">克里普索人妖秀 Asiatique Calypso</label><a href="#calypso">查看</a></li>
+<li><input type="checkbox" id="t7" data-key="muaythai"><label for="t7">Rajadamnern 泰拳比賽(2027/1/2 週六)</label><a href="#muaythai">查看</a></li>
+<li><input type="checkbox" id="t8" data-key="kanchanaburi"><label for="t8">北碧府野生動物園</label><a href="#kanchanaburi">查看</a></li>
+<li><input type="checkbox" id="t9" data-key="kancharter"><label for="t9">北碧府包車遊覽</label><a href="#kan-charter">查看</a></li>
+</ul>
+<p class="note" style="margin-top:14px">勾選狀態只存在這台裝置的這個瀏覽器,關掉網頁再打開仍會保留;換手機或電腦不會同步。</p>
 </section>
 <section id="hours">
 <h2>清邁夜間動物園 營業資訊</h2>
@@ -255,6 +284,27 @@ section{scroll-margin-top:24px}
 const links=[...document.querySelectorAll('#side-nav a')];
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){links.forEach(l=>l.classList.toggle('active',l.hash==='#'+e.target.id))}}),{rootMargin:'-30% 0px -60% 0px'});
 links.forEach(l=>io.observe(document.querySelector(l.hash)));
+(function(){
+  const KEY='thailand-trip-todo-v1';
+  const boxes=[...document.querySelectorAll('#todo-list input')];
+  let saved={};
+  try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+  function render(){
+    const n=boxes.filter(b=>b.checked).length;
+    boxes.forEach(b=>b.closest('li').classList.toggle('done',b.checked));
+    document.getElementById('todo-count').textContent='('+n+'/'+boxes.length+' 已完成)';
+    document.getElementById('todo-bar').style.width=(n/boxes.length*100)+'%';
+  }
+  function save(){
+    const o={};boxes.forEach(b=>o[b.dataset.key]=b.checked);
+    try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}
+  }
+  boxes.forEach(b=>{b.checked=!!saved[b.dataset.key];b.addEventListener('change',()=>{save();render()})});
+  document.getElementById('todo-reset').addEventListener('click',()=>{
+    if(confirm('確定要清除所有勾選嗎?')){boxes.forEach(b=>b.checked=false);save();render()}
+  });
+  render();
+})();
 </script>
 </body>
 </html>
